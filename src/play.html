@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vào server BIG CITY Roleplay — GTA V FiveM Việt Nam.">
+  <meta property="og:title" content="BIG CITY — Vào thành phố">
+  <meta property="og:description" content="Máy chủ GTA V Roleplay Việt Nam. Bấm để kết nối qua FiveM.">
+  <meta property="og:image" content="assets/big-city.png">
+  <title>BIG CITY — Vào server</title>
+  <link rel="icon" href="assets/big-city.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="play.js"></script>
+</head>
+<body class="play-page">
+  <div class="play-bg" aria-hidden="true"></div>
+  <header class="play-top">
+    <a class="logo" href="./"><img src="assets/big-city.png" alt=""><span><b class="glitch" data-text="BIG CITY">BIG CITY</b><small>VIETNAM ROLEPLAY</small></span></a>
+    <a class="outline small" href="./#/portal">CỔNG CƯ DÂN ↗</a>
+  </header>
+
+  <main class="play-main">
+    <section class="play-card" aria-labelledby="play-title">
+      <div class="play-corner tl" aria-hidden="true"></div><div class="play-corner br" aria-hidden="true"></div>
+      <div class="play-head">
+        <img class="play-logo" src="assets/big-city.png" alt="">
+        <div>
+          <span class="label">GTA V ROLEPLAY // FIVEM // ESX</span>
+          <h1 id="play-title" class="glitch" data-text="BIG CITY">BIG CITY</h1>
+          <p class="play-tagline">Thành phố không ngủ. Viết câu chuyện của riêng bạn.</p>
+        </div>
+      </div>
+
+      <div class="play-status" id="play-status" aria-live="polite">
+        <span class="status-pill checking" id="status-pill"><i></i><b id="status-text">ĐANG KIỂM TRA…</b></span>
+        <div class="status-meter">
+          <div class="status-numbers"><span class="digits" id="status-players">–</span><small>/ <span id="status-max">–</span> NGƯỜI CHƠI</small></div>
+          <div class="exp-track"><div class="exp-fill" id="status-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="play-actions">
+        <a class="btn play-connect" id="play-connect" href="#">▶ VÀO SERVER</a>
+        <button class="outline" id="play-copy" type="button">SAO CHÉP LỆNH F8</button>
+      </div>
+      <p class="play-hint" id="play-hint">Cần cài FiveM trên PC. Bấm <b>VÀO SERVER</b> để mở FiveM và kết nối.</p>
+      <div class="play-command"><code id="play-command">connect …</code></div>
+
+      <div class="play-allowlist">
+        <strong>⚠ SERVER BẬT ALLOWLIST</strong>
+        <span>Chỉ cư dân có hồ sơ nhập vai đã được duyệt mới vào được thành phố.</span>
+      </div>
+
+      <ol class="play-steps">
+        <li><b>01</b><div><strong>Cài FiveM</strong><span>Cần GTA V bản quyền trên PC.</span><a href="https://fivem.net/" target="_blank" rel="noopener">fivem.net ↗</a></div></li>
+        <li><b>02</b><div><strong>Gửi hồ sơ</strong><span>Đăng ký cư dân, viết tiểu sử nhân vật.</span><a href="./#/portal">Cổng cư dân ↗</a></div></li>
+        <li><b>03</b><div><strong>Vào thành phố</strong><span>Được duyệt là bấm VÀO SERVER.</span><a href="#" id="step-discord" target="_blank" rel="noopener">Discord ↗</a></div></li>
+      </ol>
+    </section>
+    <p class="play-foot"><a href="./">← Trang chủ BIG CITY</a><span id="play-cfx"></span></p>
+  </main>
+</body>
+</html>

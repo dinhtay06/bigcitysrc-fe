@@ -26,11 +26,17 @@ export default defineConfig({
   plugins: [{
     name: 'bigcity-development',
     transformIndexHtml(html) {
-      return html.replace('src="app.js"', 'src="/app.ts"');
+      return html.replace('src="app.js"', 'src="/app.ts"').replace('src="play.js"', 'src="/play.ts"');
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+        if (pathname === '/play') {
+          // Giống Java: /play là trang vào server.
+          request.url = '/play.html';
+          next();
+          return;
+        }
         if (pathname.startsWith('/assets/')) {
           request.url = request.url.replace('/assets/', '/');
           next();

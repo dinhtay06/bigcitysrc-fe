@@ -6,7 +6,7 @@
   <meta name="description" content="BIG CITY, cộng đồng GTA V Roleplay Việt Nam.">
   <title>BIG CITY — Vietnam Roleplay</title>
   <link rel="icon" href="assets/big-city.png" type="image/png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -36,6 +36,7 @@
         <p>Phía sau ánh đèn là một cuộc đời khác.<br>Chọn con đường của bạn. Viết câu chuyện của riêng mình.</p>
         <div class="actions">
           <a href="#start" class="btn">VÀO THÀNH PHỐ <span aria-hidden="true">↗</span></a>
+          <button class="outline" id="join-server" type="button">VÀO SERVER ↗</button>
           <button class="outline" id="wallet-start" type="button">NẠP TIỀN ↗</button>
           <button class="video" id="trailer"><span class="play" aria-hidden="true">▶</span>KHÁM PHÁ THẾ GIỚI</button>
         </div>
@@ -83,7 +84,7 @@
       <div class="steps">
         <article class="step"><b>01 /</b><h3>CHUẨN BỊ GTA V</h3><p>Chuẩn bị bản GTA V hợp lệ trên PC. Yêu cầu cấu hình sẽ được công bố khi máy chủ ra mắt.</p></article>
         <article class="step"><b>02 /</b><h3>CÀI ĐẶT LAUNCHER</h3><p>Tải launcher của BIG CITY và làm theo hướng dẫn cài đặt khi có bản phát hành.</p><button class="outline" id="launcher">TẢI LAUNCHER ↗</button></article>
-        <article class="step"><b>03 /</b><h3>GỬI HỒ SƠ NHẬP VAI</h3><p>Đọc luật, chuẩn bị câu chuyện nhân vật rồi gửi hồ sơ để ban quản trị duyệt.</p><button class="outline" id="rules">LUẬT NHẬP VAI</button> <button class="outline" id="resident-start">CỔNG CƯ DÂN ↗</button></article>
+        <article class="step"><b>03 /</b><h3>GỬI HỒ SƠ NHẬP VAI</h3><p>Đọc luật, chuẩn bị câu chuyện nhân vật rồi gửi hồ sơ để ban quản trị duyệt.</p><button class="outline" id="rules">LUẬT NHẬP VAI</button> <button class="outline" id="resident-start">GỬI HỒ SƠ ↗</button></article>
       </div>
       <div class="join" id="community">
         <div><h3>GẶP GỠ CỘNG ĐỒNG BIG CITY</h3><p>Theo dõi thông báo và tìm những người đồng hành.</p></div>
@@ -97,6 +98,7 @@
     <span class="label">BIG CITY / VN</span>
   </footer>
   </div>
+  <section id="portal" class="portal" aria-label="Cổng cư dân BIG CITY" hidden></section>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
     <div class="label">BIG CITY / THÔNG TIN</div>
