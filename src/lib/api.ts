@@ -13,6 +13,8 @@ export type Account = {
   googleEmail: string;
   /** Tài khoản tạo bằng Google, chưa đặt mật khẩu riêng. */
   passwordless: boolean;
+  /** Đường dẫn ảnh đại diện (api/avatar?u=…&v=…), rỗng nếu chưa có. */
+  avatarUrl: string;
 };
 export type Session = Partial<Account>;
 export type Overview = Account & {

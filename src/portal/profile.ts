@@ -1,6 +1,6 @@
 // Trang Cá nhân: cập nhật thông tin cư dân và đổi mật khẩu.
 import { api, post, type Overview } from '../lib/api.js';
-import { avatar } from '../lib/avatar.js';
+import { avatar, squareAvatar } from '../lib/avatar.js';
 import { button, chip, dateTime, field, h, input, paragraph } from '../lib/dom.js';
 import { wireForm } from '../lib/forms.js';
 import { applicationLabel, roleLabels } from '../lib/labels.js';
@@ -8,11 +8,56 @@ import { googleButton, passwordForm } from './auth.js';
 import type { PortalContext } from './context.js';
 
 let savedNotice = false;
+let avatarNotice = '';
 
 export async function profilePage(ctx: PortalContext) {
   ctx.main.replaceChildren(h('div', { class: 'panel skeleton h-card' }), paragraph('Đang tải thông tin cá nhân…', 'muted small'));
   const data = await api<Overview>('api/account');
   if (!ctx.isCurrent()) return;
+
+  // Đổi ảnh đại diện: chọn tệp → cắt vuông, nén trong trình duyệt → gửi lên.
+  const avatarStatus = h('p', { class: 'form-status small' });
+  avatarStatus.setAttribute('role', 'status');
+  const picker = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', class: 'visually-hidden' });
+  picker.setAttribute('aria-label', 'Chọn ảnh đại diện');
+  const choose = button(data.avatarUrl ? 'ĐỔI ẢNH' : 'TẢI ẢNH LÊN', 'outline small', () => picker.click());
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) return;
+    choose.disabled = true;
+    avatarStatus.classList.remove('error');
+    avatarStatus.textContent = 'Đang xử lý ảnh…';
+    try {
+      const blob = await squareAvatar(file);
+      await api('api/account/avatar', { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } });
+      await ctx.reloadSession();
+      avatarNotice = 'Đã cập nhật ảnh đại diện.';
+      ctx.refresh();
+    } catch (error) {
+      avatarStatus.textContent = error instanceof Error ? error.message : 'Không tải được ảnh.';
+      avatarStatus.classList.add('error');
+      choose.disabled = false;
+    }
+  };
+  const avatarActions = h('div', { class: 'avatar-actions' }, choose, picker,
+    data.avatarUrl ? button('XÓA ẢNH', 'outline small danger', async (event) => {
+      const target = event.currentTarget as HTMLButtonElement;
+      target.disabled = true;
+      try {
+        await post('api/account/avatar/remove', {});
+        await ctx.reloadSession();
+        avatarNotice = 'Đã xóa ảnh đại diện.';
+        ctx.refresh();
+      } catch (error) {
+        target.disabled = false;
+        avatarStatus.textContent = error instanceof Error ? error.message : 'Không xóa được ảnh.';
+      }
+    }) : null);
+  if (avatarNotice) {
+    avatarStatus.textContent = avatarNotice;
+    avatarNotice = '';
+  }
 
   const missing: string[] = [];
   if (data.displayName === data.username) missing.push('tên hiển thị');
@@ -21,7 +66,7 @@ export async function profilePage(ctx: PortalContext) {
   if (!data.gameId) missing.push('mã FiveM');
 
   const preview = h('div', { class: 'profile-card' },
-    avatar(data.characterName || data.displayName, data.username, 'lg'),
+    avatar(data.characterName || data.displayName, data.username, 'lg', data.avatarUrl),
     h('div', {},
       h('strong', { class: 'profile-name' }, data.displayName),
       h('small', { class: 'block muted' }, `@${data.username} · ${roleLabels[data.role]}`),
@@ -61,7 +106,9 @@ export async function profilePage(ctx: PortalContext) {
   ctx.main.replaceChildren(
     h('div', { class: 'page-head' }, h('div', { class: 'label' }, '01 / CÁ NHÂN'), h('h2', {}, 'THÔNG TIN ', h('em', {}, 'CƯ DÂN.'))),
     h('div', { class: 'profile-grid' },
-      h('section', { class: 'panel' }, preview,
+      h('section', { class: 'panel' }, preview, avatarActions,
+        paragraph('Ảnh vuông, JPG/PNG/WebP. Ảnh được tự cắt vào giữa và thu nhỏ. Không dùng ảnh phản cảm hoặc giả mạo người khác.', 'muted small'),
+        avatarStatus,
         missing.length ? paragraph(`Còn thiếu: ${missing.join(', ')}. Bổ sung để ban quản trị liên hệ và máy chủ nhận diện bạn.`, 'warn-text small')
           : paragraph('Thông tin đã đầy đủ.', 'ok-text small'),
         facts,

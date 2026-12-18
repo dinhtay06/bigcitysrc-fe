@@ -6,6 +6,7 @@
 import { api, post, type Account, type Session } from '../lib/api.js';
 import { button, errorMessage, h, paragraph } from '../lib/dom.js';
 import { roleLabels } from '../lib/labels.js';
+import { avatar } from '../lib/avatar.js';
 import { adminPages } from './admin.js';
 import { applicationPage } from './application.js';
 import { authPanel, forcedPasswordPanel, googleMessages } from './auth.js';
@@ -71,7 +72,9 @@ function bar(area: Area) {
   const right = h('div', { class: 'portal-user' });
   if (session) {
     right.append(
-      h('span', { class: 'user-chip' }, h('strong', {}, session.displayName || session.username), h('small', {}, roleLabels[session.role])),
+      h('span', { class: 'user-chip' },
+        avatar(session.displayName || session.username, session.username, 'sm', session.avatarUrl ?? ''),
+        h('span', {}, h('strong', {}, session.displayName || session.username), h('small', {}, roleLabels[session.role]))),
       button('ĐĂNG XUẤT', 'outline small', async (event) => {
         (event.currentTarget as HTMLButtonElement).disabled = true;
         try {

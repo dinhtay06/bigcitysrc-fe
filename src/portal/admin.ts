@@ -5,6 +5,7 @@ import {
 } from '../lib/api.js';
 import { button, chip, dateTime, field, h, input, paragraph, select, textarea, vnd } from '../lib/dom.js';
 import { wireForm } from '../lib/forms.js';
+import { avatar } from '../lib/avatar.js';
 import { applicationLabel, roleLabels, statusChip } from '../lib/labels.js';
 import { applicationDetails } from './application.js';
 import { passwordForm } from './auth.js';
@@ -102,7 +103,8 @@ async function playersPage(ctx: PortalContext) {
     select('role', [['', 'Mọi quyền'], ['player', 'Cư dân'], ['support', 'Hỗ trợ viên'], ['admin', 'Quản trị viên'], ['locked', 'Đang khóa']], ctx.params.get('role') ?? ''),
   ]);
   const rows = accounts.map((account) => h('tr', {},
-    h('td', {}, h('strong', {}, account.username), h('small', { class: 'block muted' }, account.displayName)),
+    h('td', {}, h('div', { class: 'player-cell' }, avatar(account.displayName, account.username, 'sm', account.avatarUrl),
+      h('div', {}, h('strong', {}, account.username), h('small', { class: 'block muted' }, account.displayName)))),
     h('td', {}, roleLabels[account.role], account.superAdmin ? h('small', { class: 'block muted' }, 'quản trị gốc') : null),
     h('td', {}, account.locked ? chip('Đã khóa', 'bad') : chip('Hoạt động', 'ok')),
     h('td', {}, applicationLabel(account.applicationStatus)),
@@ -146,8 +148,24 @@ function accountDrawer(ctx: PortalContext, body: HTMLElement, account: AdminAcco
     const result = await post<AdminAccount>('api/admin/accounts', { username: account.username, action: 'reset' });
     status.replaceChildren('Mật khẩu tạm: ', h('code', { class: 'secret' }, result.temporaryPassword ?? ''), ' — người chơi phải đổi sau khi đăng nhập.');
   }, { style: 'outline' });
+  const avatarBox = h('div', { class: 'drawer-avatar' }, avatar(account.displayName, account.username, 'lg', account.avatarUrl));
+  if (account.avatarUrl) {
+    avatarBox.append(button('XÓA ẢNH ĐẠI DIỆN', 'outline small danger', async (event) => {
+      if (!confirm(`Xóa ảnh đại diện của ${account.username}?`)) return;
+      const target = event.currentTarget as HTMLButtonElement;
+      target.disabled = true;
+      try {
+        await post('api/admin/accounts', { username: account.username, action: 'remove_avatar' });
+        ctx.refresh();
+      } catch (error) {
+        target.disabled = false;
+        alert(error instanceof Error ? error.message : 'Không xóa được ảnh.');
+      }
+    }));
+  }
   const drawer = h('section', { class: 'panel drawer' },
     h('div', { class: 'record-head' }, h('h3', {}, `Quản lý ${account.username}`), button('×', 'close', () => drawer.remove())),
+    avatarBox,
     h('div', { class: 'grid-3' }, role, lock, reset));
   body.prepend(drawer);
   drawer.scrollIntoView({ behavior: 'smooth', block: 'start' });

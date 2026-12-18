@@ -64,7 +64,7 @@ function header(ctx: PortalContext, data: Dashboard, stage: Stage) {
   const character = data.application?.title;
   const [label, tone] = stageChip[stage];
   return h('section', { class: 'home-head' },
-    avatar(character || account.displayName, account.username, 'md'),
+    avatar(character || account.displayName, account.username, 'md', account.avatarUrl),
     h('div', { class: 'home-hello' },
       h('span', { class: 'label' }, 'CƯ DÂN BIG CITY'),
       h('h2', { class: 'glitch', data: { text: `Chào, ${account.displayName}` } }, 'Chào, ', h('em', {}, account.displayName)),
@@ -93,7 +93,7 @@ function residentCard(ctx: PortalContext, data: Dashboard, stage: Stage) {
       h('span', { class: 'label' }, 'THẺ CƯ DÂN // BIG CITY'),
       chip(label, tone)),
     h('div', { class: 'card-body' },
-      h('div', { class: 'card-photo' }, avatar(app?.title || account.displayName, account.username, 'lg'),
+      h('div', { class: 'card-photo' }, avatar(app?.title || account.displayName, account.username, 'lg', account.avatarUrl),
         h('code', { class: 'card-id' }, `#${account.username.toUpperCase()}`)),
       h('dl', { class: 'card-fields' },
         row('Tên hiển thị', account.displayName),
