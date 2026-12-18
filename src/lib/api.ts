@@ -9,6 +9,10 @@ export type Account = {
   /** Khu giao diện do backend quyết định theo quyền: 'admin' cho nhân sự, 'portal' cho cư dân. */
   home: 'admin' | 'portal';
   notificationsSeenAt: string;
+  /** Email Google đã liên kết, rỗng nếu chưa. */
+  googleEmail: string;
+  /** Tài khoản tạo bằng Google, chưa đặt mật khẩu riêng. */
+  passwordless: boolean;
 };
 export type Session = Partial<Account>;
 export type Overview = Account & {

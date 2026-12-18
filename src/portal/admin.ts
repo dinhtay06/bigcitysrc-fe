@@ -8,6 +8,7 @@ import { wireForm } from '../lib/forms.js';
 import { applicationLabel, roleLabels, statusChip } from '../lib/labels.js';
 import { applicationDetails } from './application.js';
 import { passwordForm } from './auth.js';
+import { googlePanel } from './profile.js';
 import type { Page, PortalContext } from './context.js';
 import { ticketCard } from './support.js';
 import { depositRow } from './wallet.js';
@@ -321,7 +322,10 @@ async function newsPage(ctx: PortalContext) {
 
 async function settingsPage(ctx: PortalContext) {
   const account = h('section', { class: 'panel' }, h('h3', {}, 'Tài khoản của tôi'),
-    paragraph(`${ctx.session.username} · ${roleLabels[ctx.session.role]}`, 'muted'), passwordForm(() => undefined));
+    paragraph(`${ctx.session.username} · ${roleLabels[ctx.session.role]}`, 'muted'),
+    passwordForm(() => { if (ctx.session.passwordless) void ctx.reloadSession().then(ctx.refresh); },
+      ctx.session.passwordless ? 'ĐẶT MẬT KHẨU' : 'ĐỔI MẬT KHẨU', ctx.session.passwordless),
+    googlePanel(ctx, ctx.session));
   if (!ctx.session.admin) {
     ctx.main.replaceChildren(head('06', 'CẤU', 'HÌNH.'), account);
     return;

@@ -219,7 +219,7 @@ function gameGuide(ctx: PortalContext, data: Dashboard) {
       externalLink('TẢI LAUNCHER', data.site.launcherUrl, 'Launcher chưa phát hành.')),
     step(Boolean(data.account.gameId), 'Gắn mã định danh FiveM',
       data.account.gameId ? `Đã gắn ${data.account.gameId}. Máy chủ dùng mã này để nhận diện bạn.`
-        : 'Mở FiveM, xem license trong cửa sổ F8 hoặc hỏi đội hỗ trợ, rồi điền vào mục Cá nhân.',
+        : 'Điền mã Discord (discord:<ID người dùng>) hoặc license do ban quản trị cung cấp vào mục Cá nhân.',
       data.account.gameId ? null : button('GẮN MÃ FIVEM ↗', 'btn small', () => ctx.go('profile'))),
     step(false, 'Kết nối máy chủ',
       address || join

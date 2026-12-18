@@ -8,7 +8,7 @@ import { button, errorMessage, h, paragraph } from '../lib/dom.js';
 import { roleLabels } from '../lib/labels.js';
 import { adminPages } from './admin.js';
 import { applicationPage } from './application.js';
-import { authPanel, forcedPasswordPanel } from './auth.js';
+import { authPanel, forcedPasswordPanel, googleMessages } from './auth.js';
 import type { Area, Page, PortalContext } from './context.js';
 import { homePage } from './home.js';
 import { profilePage } from './profile.js';
@@ -89,9 +89,30 @@ function bar(area: Area) {
   return h('header', { class: `portal-bar bar-${area}` }, home, right);
 }
 
+/** Thông báo nổi góc màn hình, tự ẩn. */
+function toast(text: string, tone: string) {
+  document.querySelector('.toast')?.remove();
+  const element = h('div', { class: `toast ${tone}` }, text, button('×', 'toast-close', () => element.remove()));
+  element.setAttribute('role', 'status');
+  document.body.append(element);
+  window.setTimeout(() => element.remove(), 7000);
+}
+
+/** Lấy rồi xóa ?google=… khỏi đường dẫn để tải lại trang không hiện lại thông báo. */
+function takeGoogleNotice(route: ReturnType<typeof parseRoute>) {
+  const code = route.params.get('google');
+  if (!code) return undefined;
+  route.params.delete('google');
+  const rest = route.params.toString();
+  const path = `#/${route.area}${route.page ? `/${route.page}` : ''}${route.sub ? `/${route.sub}` : ''}${rest ? `?${rest}` : ''}`;
+  history.replaceState(history.state, '', `${location.pathname}${path}`);
+  return googleMessages[code] ?? googleMessages.failed;
+}
+
 export async function renderPortal() {
   const token = ++renderToken;
   const route = parseRoute();
+  const googleNotice = takeGoogleNotice(route);
   root.hidden = false;
   document.body.classList.add('portal-open');
   if (!root.firstChild) root.append(bar(route.area), h('div', { class: 'portal-body' }, paragraph('Đang kết nối…', 'muted')));
@@ -116,9 +137,10 @@ export async function renderPortal() {
       navigate(target === route.area ? location.hash : `#/${target}`, true);
     };
     const toggle = (register: boolean) => { registerMode = register; void renderPortal(); };
-    root.replaceChildren(bar(route.area), h('div', { class: 'portal-body center' }, authPanel(registerMode, onSignIn, toggle)));
+    root.replaceChildren(bar(route.area), h('div', { class: 'portal-body center' }, authPanel(registerMode, onSignIn, toggle, googleNotice)));
     return;
   }
+  if (googleNotice) toast(googleNotice.text, googleNotice.tone);
   if (session.mustChangePassword) {
     root.replaceChildren(bar(route.area), h('div', { class: 'portal-body center' },
       forcedPasswordPanel(session, () => { sessionLoaded = false; void renderPortal(); })));

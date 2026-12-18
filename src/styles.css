@@ -1368,3 +1368,36 @@ table.data code { font-size:11px; color:#fff; }
 }
 @media (prefers-reduced-motion:reduce) { .status-pill i { animation:none !important; } }
 .play-top .outline { display:inline-flex; }
+
+/* ===================== ĐĂNG NHẬP GOOGLE ===================== */
+.auth-or { display:flex; align-items:center; gap:12px; margin:18px 0 12px; font:10px 'Share Tech Mono',monospace; letter-spacing:.2em; color:var(--muted); }
+.auth-or::before, .auth-or::after { content:''; flex:1; height:1px; background:#ffffff1f; }
+.btn-google {
+  display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
+  padding:13px 16px; border:1px solid #ffffff40; background:#f4f5f0; color:#111;
+  font:700 12px 'Be Vietnam Pro',sans-serif; letter-spacing:.06em;
+  clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,0 100%);
+  transition:box-shadow .2s, background .2s;
+}
+.btn-google:hover { background:#fff; box-shadow:0 0 22px #24c8f755; }
+.google-panel .btn-google { width:auto; display:inline-flex; margin-top:6px; }
+.g-mark {
+  display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%;
+  font:800 14px Arial,sans-serif; color:#fff;
+  background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);
+}
+.google-linked { display:flex; align-items:center; gap:12px; margin:8px 0 12px; }
+.google-linked strong { overflow-wrap:anywhere; }
+.google-notice { padding:10px 12px; font-size:12px; border-left:2px solid currentColor; background:#ffffff08; }
+.google-notice.ok, .toast.ok { color:var(--ok); }
+.google-notice.warn, .toast.warn { color:var(--warn); }
+.google-notice.bad, .toast.bad { color:#ffb3b8; }
+.toast {
+  position:fixed; right:20px; bottom:20px; z-index:50; max-width:min(420px,calc(100vw - 40px));
+  display:flex; align-items:flex-start; gap:12px; padding:14px 16px;
+  background:#0b1421f5; border:1px solid currentColor; box-shadow:0 0 24px #0008,0 0 18px currentColor;
+  font-size:13px; line-height:1.5; animation:toast-in .25s ease-out;
+}
+.toast-close { margin:0; padding:0 4px; background:none; border:0; color:inherit; font-size:18px; line-height:1; }
+@keyframes toast-in { from { transform:translateY(12px); opacity:0; } }
+.portal-main .google-panel { margin-top:18px; }

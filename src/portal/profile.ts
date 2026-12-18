@@ -4,7 +4,7 @@ import { avatar } from '../lib/avatar.js';
 import { button, chip, dateTime, field, h, input, paragraph } from '../lib/dom.js';
 import { wireForm } from '../lib/forms.js';
 import { applicationLabel, roleLabels } from '../lib/labels.js';
-import { passwordForm } from './auth.js';
+import { googleButton, passwordForm } from './auth.js';
 import type { PortalContext } from './context.js';
 
 let savedNotice = false;
@@ -39,7 +39,7 @@ export async function profilePage(ctx: PortalContext) {
       'Tên người dùng Discord (không phải tên hiển thị), 2–32 ký tự.'),
     field('Mã định danh FiveM', input('gameId', {
       value: data.gameId, maxLength: 80, pattern: '(license|license2|steam|discord|fivem):[A-Za-z0-9]{1,64}', placeholder: 'license:xxxxxxxx',
-    }), 'Mở FiveM, nhấn F8 để xem license, hoặc nhờ đội hỗ trợ. Máy chủ dùng mã này để cho bạn vào thành phố sau khi hồ sơ được duyệt.'),
+    }), 'FiveM không cho người chơi tự xem license. Cách nhanh: dùng mã Discord (bật Chế độ nhà phát triển → chuột phải tên mình → Sao chép ID, điền discord:<dãy số>), hoặc nhờ ban quản trị xem trong txAdmin.'),
   );
   const { status } = wireForm(form, 'LƯU THÔNG TIN', async (values) => {
     await post('api/account/profile', values);
@@ -68,7 +68,44 @@ export async function profilePage(ctx: PortalContext) {
         h('div', { class: 'actions-row' }, button('HỒ SƠ NHẬP VAI ↗', 'outline small', () => ctx.go('application')))),
       h('div', { class: 'profile-forms' },
         h('section', { class: 'panel' }, h('h3', {}, 'Cập nhật thông tin'), form),
-        h('section', { class: 'panel' }, h('h3', {}, 'Đổi mật khẩu'),
-          paragraph('Sau khi đổi, các thiết bị khác sẽ phải đăng nhập lại.', 'muted small'), passwordForm(() => undefined)))),
+        googlePanel(ctx, data),
+        h('section', { class: 'panel' }, h('h3', {}, data.passwordless ? 'Đặt mật khẩu' : 'Đổi mật khẩu'),
+          paragraph('Sau khi đổi, các thiết bị khác sẽ phải đăng nhập lại.', 'muted small'),
+          passwordForm(() => { if (data.passwordless) void ctx.reloadSession().then(ctx.refresh); },
+            data.passwordless ? 'ĐẶT MẬT KHẨU' : 'ĐỔI MẬT KHẨU', data.passwordless)))),
   );
+}
+
+/** Liên kết / hủy liên kết Google. Dùng chung cho trang Cá nhân và trang Cấu hình của admin. */
+export function googlePanel(ctx: PortalContext, data: { googleEmail: string; passwordless: boolean }) {
+  const panel = h('section', { class: 'panel google-panel' }, h('h3', {}, 'Đăng nhập Google'));
+  if (!data.googleEmail) {
+    panel.append(paragraph('Liên kết tài khoản Google để đăng nhập nhanh, không cần nhớ mật khẩu.', 'muted small'),
+      googleButton('LIÊN KẾT GOOGLE', 'link'));
+    // Ẩn nút nếu máy chủ chưa bật Google.
+    void api<{ google: boolean }>('api/auth/providers').then((providers) => {
+      if (!providers.google) panel.replaceChildren(h('h3', {}, 'Đăng nhập Google'), paragraph('Máy chủ chưa bật đăng nhập Google.', 'muted small'));
+    }, () => undefined);
+    return panel;
+  }
+  panel.append(h('div', { class: 'google-linked' }, h('span', { class: 'g-mark', ariaHidden: 'true' }, 'G'),
+    h('div', {}, h('strong', {}, data.googleEmail), h('small', { class: 'block ok-text' }, 'Đã liên kết'))));
+  if (data.passwordless) {
+    panel.append(paragraph('Đặt mật khẩu bên dưới trước khi hủy liên kết, nếu không sẽ không đăng nhập lại được.', 'muted small'));
+  } else {
+    panel.append(button('HỦY LIÊN KẾT', 'outline small danger', async (event) => {
+      if (!confirm(`Hủy liên kết Google ${data.googleEmail}?`)) return;
+      const target = event.currentTarget as HTMLButtonElement;
+      target.disabled = true;
+      try {
+        await post('api/account/google/unlink', {});
+        await ctx.reloadSession();
+        ctx.refresh();
+      } catch (error) {
+        target.disabled = false;
+        alert(error instanceof Error ? error.message : 'Không hủy được liên kết.');
+      }
+    }));
+  }
+  return panel;
 }
